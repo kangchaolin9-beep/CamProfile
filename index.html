@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>CamProfile · 盘形凸轮设计</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap flex">
+<svg width="37" height="44" viewBox="0 0 37 44" aria-hidden="true"><path d="M4 25Q6 18 18 10Q28 4 32 20C38 44 2 49 4 25Z" fill="#ffbf69"/><circle cx="18" cy="26" r="7" fill="#0f232d"/><circle cx="15" cy="6" r="5" fill="#72d8d5"/></svg>
+<h1>CamProfile</h1><span class="subtitle">盘形凸轮设计</span>
+<div class="push flex exports"><button id="saveSvg">图表 SVG</button><button id="saveCsv">周期 CSV</button><button id="saveDxf" class="primary">轮廓 DXF ↓</button></div>
+</div></header>
+<main class="wrap">
+<nav class="flex" aria-label="工况选择">
+<button data-case="feeder">送料机构</button><button data-case="smooth">平滑启停</button><button data-case="sharp">根切风险</button>
+<div id="status" role="status" class="push"></div></nav>
+<div class="layout">
+<div class="board">
+<div id="graphs">
+<div id="device"></div>
+<div id="curves" aria-label="点击曲线横轴定位角度"></div>
+</div>
+<div class="flex controls">
+<button id="play">▶ 慢放</button>
+<input id="angle" aria-label="凸轮角度" type="range" min="0" max="359.75" step=".25" value="42">
+<output id="readout"></output>
+<button id="peak">峰值压力角</button><button id="critical">最小曲率半径</button>
+</div>
+<div id="stats"></div>
+</div>
+<aside>
+<div class="flex"><h2>从动件运动</h2><button id="reset" class="link push">重置</button></div>
+<form id="form">
+<label>运动规律<select id="law"><option value="cycloid">摆线</option><option value="poly5">3-4-5 多项式</option><option value="poly7">4-5-6-7 多项式</option></select></label>
+<div class="pair">
+<label>基圆半径 / mm<input id="base" type="number" min="5" max="150" step="any" required></label>
+<label>滚子半径 / mm<input id="roller" type="number" min="1" max="35" step="any" required></label>
+<label>升程 / mm<input id="lift" type="number" min="1" max="90" step="any" required></label>
+<label>转速 / rpm<input id="rpm" type="number" min="1" max="1200" step="any" required></label>
+</div>
+<h2>运动分度</h2><div id="timing"></div>
+<div class="pair">
+<label>推程 / °<input id="rise" type="number" min="15" max="340" required></label>
+<label>远休止 / °<input id="high" type="number" min="0" max="330" required></label>
+<label>回程 / °<input id="fall" type="number" min="15" max="340" required></label>
+<label>近休止 / °<output id="low"></output></label>
+</div>
+<label class="flex limit">压力角参考线 / °<input id="limit" class="push" type="number" min="5" max="75" step="any" required></label>
+</form>
+</aside>
+</div>
+<p id="note"></p>
+<section>
+<div class="flex"><h2>三种运动规律对照</h2><span class="push">几何尺寸、分度与转速保持相同</span></div>
+<div id="compare"></div>
+<p>点击运动规律切换曲线。推程和回程采用同一种归一化函数。4-5-6-7 多项式在与休止段衔接时具有连续的跃度，峰值速度或加速度仍可能高于其他规律。</p>
+</section>
+<details><summary>几何约定与导出说明</summary>
+<p>平面盘形凸轮按逆时针旋转，滚子沿通过中心的竖直导路平移。理论轮廓是滚子中心在凸轮坐标系中的轨迹，沿其法线向内偏置一个滚子半径得到工作轮廓。白点表示当前接触位置，虚线为公法线。动画每圈用时 8 秒，实际速度与加速度按输入转速计算。</p>
+<p>粉色虚线是自定义压力角参考值，超出该值会提示。每 0.25° 采样，对理论轮廓检查凸曲率半径，并用每个滚子圆检查其他轮廓点。存在局部根切或离散干涉风险时停用 DXF，CSV 仍可供诊断。采样无法排除所有区间内的干涉。</p>
+<p>DXF 包含闭合的二维工作轮廓折线，使用 R12 格式，导入时将 1 个绘图单位解释为 1 mm。未设计轴孔、键槽、配合间隙、预紧、材料、润滑或接触强度，图形只适用于运动学分析及几何交流。</p>
+</details>
+</main>
+<script src="cam.js"></script><script src="render.js"></script><script src="app.js"></script>
+</body></html>
